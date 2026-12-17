@@ -75,4 +75,4 @@ M('Why should stabs match the key of the kick?',['Out-of-key notes clash with th
 X('Route the stab to Insert 3 (T box in the Piano Roll header) and put Fruity Reeverb 2 on it.','Tap the T box until it shows 3, then add the reverb in the Mixer.','stabrev')]}
 ]}
 ];
-(function(){var s=document.createElement('script');s.src='studio.js';document.body.appendChild(s)})();
+['studio.js','chat.js'].forEach(function(f){var s=document.createElement('script');s.src=f;document.body.appendChild(s)});

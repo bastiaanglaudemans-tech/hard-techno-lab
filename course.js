@@ -58,5 +58,21 @@ I('From loop to track','The Playlist turns your loop into a song. A good startin
 X('Switch to Song mode and place Pattern 1 on bars 1 to 16 of track 1.','Press L, open the Playlist and fill 16 cells.','pl16'),
 M('Which export format gives the best quality?',['WAV','A low-bitrate MP3','A screenshot'],0,'WAV is uncompressed. Use File > Export > WAV in FL Studio.'),
 I('Now do it for real','You practiced the same steps you will take in FL Studio: set the tempo, build the beat, route the kick, add the distortion chain, build the rumble with a send and a sidechain, arrange in the Playlist. Open FL Studio and repeat the lesson from memory.')]}
+]},
+{unit:'Melody and stabs',lessons:[
+{id:'u6l1',title:'Piano Roll basics',init:'beat',ex:[
+I('Notes live in the Piano Roll','Press F7 to open the Piano Roll. Every row is a note and every column is a step. Hard techno stabs are short and sit in the key of your kick. Here the kick is tuned to F, so the bottom row F is the root note.'),
+X('Open the Piano Roll (F7).','Press F7 or tap the F7 Piano button.','seenPiano'),
+X('Place the root note F on step 1 (bottom row, first column).','The bottom row is F.','note1'),
+M('Why are stabs short?',['So they hit and leave space for the kick and rumble','To make them louder','Because the Piano Roll cannot do long notes'],0,'Short notes keep the groove tight.'),
+X('Write a rhythm: notes on steps 1, 4, 7 and 11 (any note).','Four notes, columns 1, 4, 7 and 11.','rhythm4'),
+X('Press Play and listen to your stab over the beat.','Press Space or the play button.','played')]},
+{id:'u6l2',title:'Stay in key',init:'beat',ex:[
+I('Phrygian keeps it dark','Phrygian has a flat second, which gives the dark tension typical for hard techno. In F Phrygian the notes are F, Gb, Ab, Bb, C, Db and Eb. Using only these notes keeps your stab in key with the kick.'),
+X('Turn on scale highlighting (the Scale button in the Piano Roll).','The Scale button is next to the Piano Roll title.','scaleOn'),
+X('Write a stab with at least 4 notes, all inside the highlighted scale.','Stay on the highlighted rows.','inkey'),
+M('Why should stabs match the key of the kick?',['Out-of-key notes clash with the sub','FL Studio refuses them','It makes the stab louder'],0,'The kick is a pitched sound, so clashing notes sound out of tune.'),
+X('Route the stab to Insert 3 (T box in the Piano Roll header) and put Fruity Reeverb 2 on it.','Tap the T box until it shows 3, then add the reverb in the Mixer.','stabrev')]}
 ]}
 ];
+(function(){var s=document.createElement('script');s.src='studio.js';document.body.appendChild(s)})();

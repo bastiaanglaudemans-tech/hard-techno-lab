@@ -1,0 +1,21 @@
+body{margin:0;background:#0a0a0a;color:#eee;font-family:system-ui,sans-serif;padding:env(safe-area-inset-top) 12px 60px;line-height:1.45}
+h1{color:#ff2d55;letter-spacing:2px;margin-bottom:4px}h2{color:#ff2d55;margin-top:28px}h4{color:#ff8fa3;margin:14px 0 4px}
+.card{background:#161616;border:1px solid #2a2a2a;border-radius:12px;padding:14px;margin:12px 0}
+button{background:#ff2d55;color:#fff;border:0;border-radius:8px;padding:12px 16px;font-size:16px;margin:4px}
+button.alt{background:#333}.grid{display:grid;grid-template-columns:60px repeat(16,1fr);gap:3px;align-items:center;font-size:13px}
+.s{aspect-ratio:1;background:#262626;border-radius:4px;border:0;padding:0;margin:0}.s.on{background:#ff2d55}.s.b{outline:1px solid #555}.s.p{box-shadow:0 0 0 2px #fff inset}
+label{display:block;margin:8px 0}input[type=range]{width:100%}input[type=number]{width:90px;padding:8px;background:#222;color:#eee;border:1px solid #444;border-radius:6px;font-size:16px}
+.lesson summary{font-size:18px;padding:6px 0}.ok{color:#4cd964}.bad{color:#ff9f0a}
+nav{position:sticky;top:0;background:#0a0a0a;padding:8px 0;z-index:5;overflow-x:auto;white-space:nowrap}nav a{color:#ff2d55;margin-right:14px;text-decoration:none;font-weight:600}
+.qb button{display:block;width:100%;text-align:left}table{border-collapse:collapse;width:100%}td,th{border:1px solid #333;padding:6px;text-align:left;vertical-align:top;font-size:14px}th{background:#222}
+small{color:#999}ol{padding-left:22px}ul{padding-left:20px}.tag{background:#333;border-radius:6px;padding:2px 6px;font-size:12px}
+:root{--a:#ff2d55}
+header{padding:8px 12px 0}header h1{margin:6px 0 0}
+main{max-width:900px;margin:0 auto;padding:0 12px 90px}
+section{display:none}section.on{display:block}
+#tabs{position:sticky;top:0;z-index:9;background:#0a0a0a;display:flex;gap:6px;overflow-x:auto;padding:8px 12px;border-bottom:1px solid #222}
+#tabs button{background:#222;padding:8px 14px;font-size:15px;white-space:nowrap}#tabs button.on{background:var(--a)}
+.row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+textarea,input[type=search]{width:100%;box-sizing:border-box;background:#222;color:#eee;border:1px solid #444;border-radius:8px;padding:10px;font-size:16px;margin-top:8px}
+#slots button{margin:4px 4px 4px 0}
+@media(max-width:700px){#tabs{position:fixed;top:auto;bottom:0;left:0;right:0;justify-content:space-around;border-top:1px solid #222;border-bottom:0;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}#tabs button{padding:8px 10px;font-size:13px}.grid{grid-template-columns:44px repeat(16,1fr);gap:2px;font-size:11px}}

@@ -5,7 +5,7 @@ const EQ='Fruity Parametric EQ 2',WS='Fruity Waveshaper',SCL='Fruity Soft Clippe
 const PLUG=[EQ,WS,SCL,LIM,REV],SHORT={};SHORT[EQ]='EQ';SHORT[WS]='Waveshaper';SHORT[SCL]='Soft Clipper';SHORT[LIM]='Limiter';SHORT[REV]='Reeverb';
 const CHN=['Kick','Clap','Hat','Rumble'],PH=[0,1,3,5,7,8,10],NN=['F','F#','G','G#','A','A#','B','C','C#','D','D#','E'];
 const stl=document.createElement('style');stl.textContent='.pn2{display:flex;align-items:center;gap:4px;margin:2px 0}.st.key{background:#3d5059}.cn.ink{color:#ff8fa3;font-weight:700}';document.head.appendChild(stl);
-let S,ctx,G=null,irBuf=null,tm=null,nx=0,pos=0;
+let S,SB=null,ctx,G=null,irBuf=null,tm=null,nx=0,pos=0;
 function blank(){const e=()=>[0,1,2,3].map(()=>Array(16).fill(0));return{bpm:130,mode:'pattern',playing:false,cp:0,ch:CHN.map(n=>({n:n,mix:0})),pat:[e(),e(),e(),e()],mx:Array.from({length:6},()=>({fx:[null,null,null,null],vol:80})),sends:[],sc:{},sel:1,pl:[],win:{rack:true,playlist:false,mixer:false,piano:false},seen:{rack:true},saved:false,played:false,roll:[],stabMix:0,scaleOn:false}}
 function setS(s,p,c,l){s.pat[p][c].fill(0);l.forEach(i=>s.pat[p][c][i]=1)}
 const INIT={blank:s=>{},start:s=>{s.bpm=155},
@@ -68,7 +68,7 @@ if(w.mixer)h.push('<div class="win"><div class="wt">Mixer</div><div class="mxr">
 [0,1,2,3].map(s=>'<select data-a="fx" data-i="'+i+'" data-s="'+s+'"><option value="">—</option>'+PLUG.map(p=>'<option value="'+p+'"'+(m.fx[s]==p?' selected':'')+'>'+SHORT[p]+'</option>').join('')+'</select>').join('')+
 (i>0?'<div class="rb"><button class="fb'+(S.sends.some(x=>x[1]==i)?' on':'')+'" data-a="send" data-i="'+i+'">Send</button><button class="fb'+(S.sc[i]?' on':'')+'" data-a="sc" data-i="'+i+'">SC</button></div>':'')+
 '<div class="fd"><div class="mtr"><i style="height:'+m.vol+'%"></i></div><input type="range" min="0" max="100" value="'+m.vol+'" data-a="vol" data-i="'+i+'"></div></div>').join('')+'</div></div>')
-sim.innerHTML=h.join('')}
+sim.innerHTML=h.join('');if(S&&S===SB)chk()}
 function upd(){R();if(S.playing&&ctx)build()}
 sim.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName=='SELECT'||b.tagName=='INPUT')return;const a=b.dataset.a,d=b.dataset;
 if(a=='play'){S.playing?(stop(),R()):play();return}
@@ -134,6 +134,20 @@ else{fb={ok:false};$('lf').className='lf bad';const ans=e.t=='listen'?'Kick '+(o
 function next(){ix++;if(ix>=Q.length)return done();ex()}
 function done(){stop();D.xp+=20;gained+=20;D.done[L.id]=true;const t=ds(0);if(D.last!=t){D.streak=D.last==ds(1)?D.streak+1:1;D.last=t}sd();
 $('lsn').innerHTML='<div class="fin"><div class="trophy">🏆</div><h2>Lesson complete!</h2><p class="big">'+L.title+'</p><div class="stats"><span>⭐ +'+gained+' XP</span><span>❤️ '+hearts+' hearts left</span><span>🔥 '+D.streak+' day streak</span></div><p class="mut">Now open FL Studio and repeat what you just did, from memory.</p><button class="go" id="fin">CONTINUE</button></div>';$('fin').onclick=leave}
+// ---------- sandbox ----------
+const SBC=[['Tempo between 145 and 160 BPM',s=>s.bpm>=145&&s.bpm<=160],['Kick on steps 1, 5, 9 and 13',CK.kick4],['Clap on steps 5 and 13',CK.clap],['Off-beat hat on steps 3, 7, 11 and 15',CK.hat],
+['Kick on its own mixer track',s=>s.ch[0].mix>0],['Distortion on the kick track',s=>s.ch[0].mix>0&&fxl(s,s.ch[0].mix).some(x=>x==WS||x==SCL)],
+['Rumble send from the kick track to another insert',s=>s.ch[0].mix>0&&s.sends.some(x=>x[0]==s.ch[0].mix)],
+['Reverb before distortion on the rumble track',s=>s.sends.some(x=>{const f=fxl(s,x[1]),r=f.indexOf(REV),w=f.indexOf(WS);return r>=0&&w>r})],
+['Sidechain on the rumble track',s=>s.ch[0].mix>0&&Object.keys(s.sc).some(k=>s.sc[k]==s.ch[0].mix)],['Limiter on the master',CK.master_lim],
+['A stab of 4+ notes in F Phrygian',CK.inkey],['Pattern 1 placed on bars 1 to 16 in Song mode',CK.pl16]];
+function sbNew(){const b=blank(),sv=localStorage.getItem('htl_sb');if(sv)Object.assign(b,JSON.parse(sv));else{b.win.playlist=true;b.win.mixer=true}b.playing=false;return b}
+const sbb=document.createElement('button');sbb.dataset.t='sandbox';sbb.textContent='Sandbox';$('tabs').insertBefore(sbb,$('tabs').children[1]);
+const ss=document.createElement('section');ss.id='t-sandbox';ss.innerHTML='<h2>Sandbox</h2><p class="mut">Free play with no tasks and no hearts. Build a full hard techno track from memory. The checklist below ticks off what you got right. Your work is saved on this device.</p><div id="sbhost"></div><div class="card" id="sbl"></div><button class="alt" id="sbreset">Reset sandbox</button>';document.querySelector('main').appendChild(ss);
+function sbAct(){if(!SB)SB=sbNew();if(S&&S!==SB)stop();S=SB;$('sbhost').appendChild(sim);R()}
+function chk(){localStorage.setItem('htl_sb',JSON.stringify(SB));const r=SBC.map(c=>[c[0],!!c[1](SB)]);$('sbl').innerHTML='<b>Test yourself: '+r.filter(x=>x[1]).length+' of '+r.length+'</b>'+r.map(x=>'<div>'+(x[1]?'\u2705':'\u2B1C')+' '+x[0]+'</div>').join('')}
+$('sbreset').onclick=()=>{if(!confirm('Clear everything in the sandbox?'))return;stop();localStorage.removeItem('htl_sb');SB=null;sbAct()};
+new MutationObserver(()=>{if(ss.offsetParent){if(S!==SB||sim.parentNode!==$('sbhost'))sbAct()}else if(S&&S===SB&&S.playing)stop()}).observe(ss,{attributes:true});
 pathView();
 showTab('path');
 })();

@@ -1,92 +1,46 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="manifest" href="manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0a0a0a"><title>Hard Techno Lab</title>
-<style>
-body{margin:0;background:#0a0a0a;color:#eee;font-family:system-ui,sans-serif;padding:env(safe-area-inset-top) 12px 40px}
-h1{color:#ff2d55;letter-spacing:2px}h2{color:#ff2d55}.card{background:#161616;border:1px solid #2a2a2a;border-radius:12px;padding:14px;margin:12px 0}
-button{background:#ff2d55;color:#fff;border:0;border-radius:8px;padding:12px 16px;font-size:16px;margin:4px}
-button.alt{background:#333}.grid{display:grid;grid-template-columns:60px repeat(16,1fr);gap:3px;align-items:center}
-.s{aspect-ratio:1;background:#262626;border-radius:4px;border:0;padding:0;margin:0}.s.on{background:#ff2d55}.s.b{outline:1px solid #555}.s.p{box-shadow:0 0 0 2px #fff inset}
-label{display:block;margin:8px 0}input[type=range]{width:100%}.lesson summary{font-size:18px;padding:6px 0}.done{color:#4cd964}
-.q button{display:block;width:100%;text-align:left}
-</style></head><body>
-<h1>HARD TECHNO LAB</h1><div id="prog" class="card"></div>
-<h2>Sequencer</h2><div class="card">
-<button id="play">▶ Play</button><button class="alt" id="pre1">Preset: Basic 4/4</button><button class="alt" id="pre2">Preset: Hard rumble</button><button class="alt" id="clr">Clear</button>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%8A%3C/text%3E%3C/svg%3E">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0a0a0a"><title>Hard Techno Lab</title><link rel="stylesheet" href="style.css"></head><body>
+<header><h1>HARD TECHNO LAB</h1><small>Learn to produce hard techno in FL Studio</small></header>
+<nav id="tabs"><button data-t="home">Home</button><button data-t="lab">Lab</button><button data-t="learn">Learn</button><button data-t="practice">Practice</button><button data-t="ref">Reference</button><button data-t="log">Log</button></nav>
+<main>
+<section id="t-home"><div id="prog" class="card"></div>
+<div class="card row"><svg id="ring" width="110" height="110" viewBox="0 0 110 110"></svg><div id="next"></div></div>
+<h2>Daily challenge</h2><div class="card" id="daily"></div>
+<h2>Quick start</h2><div class="card"><button data-go="lab">Open the Lab</button><button class="alt" data-go="learn">Continue learning</button><button class="alt" data-go="practice">Train my ears</button></div></section>
+<section id="t-lab"><h2>Sequencer</h2><div class="card">
+<button id="play">▶ Play</button><button class="alt" id="clr">Clear</button><div id="lib"></div>
 <label>Tempo: <b id="bv">155</b> BPM<input id="bpm" type="range" min="120" max="190" value="155"></label>
 <label>Kick distortion: <b id="dv">60</b><input id="dist" type="range" min="0" max="100" value="60"></label>
-<label>Kick length (ms): <b id="lv">220</b><input id="len" type="range" min="80" max="450" value="220"></label>
+<label>Kick tail length: <b id="lv">220</b> ms<input id="len" type="range" min="80" max="450" value="220"></label>
+<label>Kick tune (sub note): <b id="tv">45</b> Hz<input id="tune" type="range" min="30" max="65" value="45"></label>
 <label>Sidechain on rumble: <b id="sv">80</b>%<input id="sc" type="range" min="0" max="100" value="80"></label>
-<div class="grid" id="grid"></div></div>
-<h2>Daily challenge</h2><div class="card" id="daily"></div>
-<h2>Ear training</h2><div class="card q" id="ear">
-<p><b>Game 1:</b> Is this kick clean or distorted?</p><button id="e1p">▶ Play kick</button><button class="alt" data-a="clean">Clean</button><button class="alt" data-a="dist">Distorted</button><p id="e1r"></p>
-<p><b>Game 2:</b> Which tempo range is this?</p><button id="e2p">▶ Play loop</button><button class="alt" data-b="0">Techno (125-140)</button><button class="alt" data-b="1">Hard techno (150-165)</button><button class="alt" data-b="2">Very fast (175+)</button><p id="e2r"></p>
-<p id="escore"></p></div>
-<h2>Pattern library</h2><div class="card" id="lib"></div>
-<h2>Lessons (FL Studio)</h2><div id="lessons"></div>
-<h2>Project log</h2><div class="card"><textarea id="log" rows="5" style="width:100%;background:#222;color:#eee" placeholder="What did you make today? Next goal?"></textarea></div>
-<script>
-const T=['kick','clap','hat','rumble'];let pat={};T.forEach(t=>pat[t]=Array(16).fill(0));
-function preset(n){T.forEach(t=>pat[t].fill(0));[0,4,8,12].forEach(i=>pat.kick[i]=1);[4,12].forEach(i=>pat.clap[i]=1);[2,6,10,14].forEach(i=>pat.hat[i]=1);if(n==2)[2,6,10,14].forEach(i=>pat.rumble[i]=1);draw()}
-function draw(){const g=document.getElementById('grid');g.innerHTML='';T.forEach(t=>{const l=document.createElement('div');l.textContent=t;g.appendChild(l);
-pat[t].forEach((v,i)=>{const b=document.createElement('button');b.className='s'+(v?' on':'')+(i%4==0?' b':'');b.dataset.i=i;b.onclick=()=>{pat[t][i]^=1;draw()};g.appendChild(b)})})}
-let ac,master,dr,pos=0,timer,playing=false,rumbleGain;
-const $=id=>document.getElementById(id);
-['bpm','dist','len','sc'].forEach(k=>$(k).oninput=()=>{$({bpm:'bv',dist:'dv',len:'lv',sc:'sv'}[k]).textContent=$(k).value});
-function curve(a){const n=2048,c=new Float32Array(n),k=a*2+1;for(let i=0;i<n;i++){const x=i*2/n-1;c[i]=Math.tanh(k*x)}return c}
-function kick(t){const o=ac.createOscillator(),g=ac.createGain(),w=ac.createWaveShaper(),L=$('len').value/1000;
-w.curve=curve($('dist').value/10);w.oversample='4x';o.frequency.setValueAtTime(200,t);o.frequency.exponentialRampToValueAtTime(45,t+0.06);o.frequency.exponentialRampToValueAtTime(35,t+L);
-g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+L);o.connect(w).connect(g).connect(master);o.start(t);o.stop(t+L+.05);
-const s=$('sc').value/100;rumbleGain.gain.cancelScheduledValues(t);rumbleGain.gain.setValueAtTime(1-s,t);rumbleGain.gain.linearRampToValueAtTime(1,t+60/$('bpm').value/2)}
-function noise(t,d,f,type,v){const b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
-const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;fl.type=type;fl.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(fl).connect(g).connect(master);s.start(t)}
-function rumble(t){const o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain(),d=60/$('bpm').value/2*0.9;o.type='sawtooth';o.frequency.value=45;f.type='lowpass';f.frequency.value=140;
-g.gain.setValueAtTime(.5,t);g.gain.linearRampToValueAtTime(0,t+d);o.connect(f).connect(g).connect(rumbleGain);o.start(t);o.stop(t+d)}
-function step(t,i){if(pat.kick[i])kick(t);if(pat.clap[i])noise(t,.15,1500,'bandpass',.5);if(pat.hat[i])noise(t,.06,8000,'highpass',.3);if(pat.rumble[i])rumble(t);
-setTimeout(()=>{document.querySelectorAll('.s.p').forEach(e=>e.classList.remove('p'));document.querySelectorAll('.s').forEach(e=>{if(e.dataset.i==i)e.classList.add('p')})},Math.max(0,(t-ac.currentTime)*1000))}
-let next=0;function sched(){while(next<ac.currentTime+.15){step(next,pos);next+=60/$('bpm').value/4;pos=(pos+1)%16}}
-$('play').onclick=()=>{if(!ac){ac=new(window.AudioContext||webkitAudioContext)();master=ac.createDynamicsCompressor();master.connect(ac.destination);rumbleGain=ac.createGain();rumbleGain.connect(master)}
-ac.resume();if(playing){clearInterval(timer);playing=false;$('play').textContent='▶ Play';document.querySelectorAll('.s.p').forEach(e=>e.classList.remove('p'))}else{pos=0;next=ac.currentTime+.05;timer=setInterval(sched,25);playing=true;$('play').textContent='■ Stop'}};
-$('pre1').onclick=()=>preset(1);$('pre2').onclick=()=>preset(2);$('clr').onclick=()=>{T.forEach(t=>pat[t].fill(0));draw()};
-const L=[
-{t:"1. Setup & the FL Studio layout",d:"FL Studio's key windows: Channel Rack (F6), Playlist (F5), Piano Roll (F7), Mixer (F9), Browser (Alt+F8). Open each one and learn what it does.",task:["Set tempo to 155 in the toolbar","Open Channel Rack, Playlist, Piano Roll and Mixer with the F-keys","Save a project called 'Lesson1'"],q:["Which window holds your step sequencer?|Channel Rack|Mixer|Browser",0]},
-{t:"2. Tempo & the 4/4 grid",d:"Hard techno runs about 150-165 BPM. A kick on every quarter note (steps 1, 5, 9, 13 of 16) is the 'four on the floor' pulse. Try it in the sequencer above first, then copy it into FL.",task:["Load a kick sample in the Channel Rack","Click steps 1, 5, 9, 13","Press play and loop it"],q:["Which steps carry the four-on-the-floor kick?|1,5,9,13|2,6,10,14|1,2,3,4",0]},
-{t:"3. The distorted kick",d:"The kick is the core of the genre. Layer a punchy click with a sine body, then add distortion/saturation (e.g. Fruity Waveshaper or Distructor) and a limiter. Longer, louder tails fill the gap between kicks. Experiment with the distortion and length sliders in the sequencer to hear the effect.",task:["Put the kick on its own Mixer track","Add a distortion/waveshaper effect","Add a limiter at the end so it doesn't clip","Tune the kick to your bass key (listen for clashes)"],q:["What does distortion add to a kick?|Harmonics and perceived loudness|Only reverb|Lower BPM",0]},
-{t:"4. Off-beat hats & claps",d:"Hats on the off-beat (steps 3, 7, 11, 15) create the driving bounce. Claps or snares on steps 5 and 13 add the backbeat.",task:["Add closed hat on 3,7,11,15","Add clap on 5 and 13","Vary the hat volume slightly using the Graph editor/velocity"],q:["Where do off-beat hats sit?|Between the kicks|On the kicks|Only at the end",0]},
-{t:"5. Rumble bass",d:"The rumble is the kick's tail pitched down and filtered, sitting on the off-beat. Duplicate your kick, low-pass it, add reverb, and sidechain it to the main kick so it ducks. Try the rumble preset above with the sidechain slider.",task:["Create the rumble sound on its own mixer track","Low-cut below ~30 Hz and low-pass the top","Sidechain it to the kick (Fruity Limiter or Peak Controller)","Play it on the off-beat"],q:["Why sidechain the rumble?|So it ducks and the kick stays clear|To make it louder|To change the tempo",0]},
-{t:"6. Percussion, toms & loops",d:"Add rides, toms, shakers and industrial loops to build groove. Keep each on its own mixer track and filter out low frequencies so the bass stays clean.",task:["Add 2 percussion layers","High-pass them","Pan them slightly for width"],q:["Why high-pass percussion?|Keeps low end clean|Makes it quieter|Makes it slower",0]},
-{t:"7. Synths, stabs & atmosphere",d:"Use a short, distorted stab or a screech lead in the Piano Roll. Pick a minor scale (Piano Roll > Scale highlighting) and keep the melody minimal.",task:["Open the Piano Roll and set a minor scale","Write a 1-bar stab pattern","Add reverb and delay on a send track"],q:["Hard techno melodies are usually...?|Minimal and repetitive|Very long and complex|Absent entirely",0]},
-{t:"8. Arrangement in the Playlist",d:"Typical structure: intro (32 bars), build, drop, breakdown, second drop, outro. Use pattern clips in the Playlist, add risers and automate filters to build energy.",task:["Build 6 patterns: intro, groove, build, drop, breakdown, outro","Place them in the Playlist","Automate a filter sweep over the build"],q:["Where do you arrange your patterns?|Playlist|Piano Roll|Browser",0]},
-{t:"9. Mixing & mastering basics",d:"Balance levels, high-pass everything that isn't kick or bass, use EQ to carve space, and put a limiter on the master. Leave headroom before mastering.",task:["Set the kick as your loudest element","EQ out clashing frequencies","Add Fruity Limiter on Master","Export a WAV (File > Export)"],q:["What goes on the master last?|Limiter|Reverb|Metronome",0]},
-{t:"10. Finish your first track",d:"Create a 3-minute track using everything so far. Finish it, even if it's imperfect. Then compare it with a reference track and write down 3 differences.",task:["Finish a full arrangement","Export it","Compare with a reference track","Write your next goal in the log"],q:["Biggest rule for learning?|Finish tracks|Buy more plugins|Never export",0]}];
-let st=JSON.parse(localStorage.getItem('htl')||'{"done":{},"q":{}}');
-function save(){localStorage.setItem('htl',JSON.stringify(st));prog()}
-function prog(){let n=0,tot=0;L.forEach((l,i)=>l.task.forEach((_,j)=>{tot++;if(st.done[i+'_'+j])n++}));const p=Math.round(n/tot*100);
-$('prog').innerHTML='Progress: <b>'+p+'%</b> ('+n+'/'+tot+' steps) · Quizzes right: '+Object.values(st.q).filter(x=>x).length+'/'+L.length+'<div style="background:#333;height:8px;border-radius:4px;margin-top:8px"><div style="background:#ff2d55;height:8px;width:'+p+'%;border-radius:4px"></div></div>'}
-const C=$('lessons');L.forEach((l,i)=>{const d=document.createElement('details');d.className='card lesson';const [qq,...o]=l.q[0].split('|');
-d.innerHTML='<summary>'+l.t+'</summary><p>'+l.d+'</p>'+l.task.map((x,j)=>'<label><input type="checkbox" data-k="'+i+'_'+j+'" '+(st.done[i+'_'+j]?'checked':'')+'> '+x+'</label>').join('')+'<div class="q"><p><b>Quiz:</b> '+qq+'</p>'+o.map((x,k)=>'<button class="alt" data-i="'+i+'" data-k="'+k+'">'+x+'</button>').join('')+'<p id="r'+i+'">'+(st.q[i]?"<span class='done'>Correct ✓</span>":"")+'</p></div>';
-C.appendChild(d)});
-C.onchange=e=>{if(e.target.dataset.k){st.done[e.target.dataset.k]=e.target.checked;save()}};
-C.onclick=e=>{const b=e.target;if(b.tagName=='BUTTON'&&b.dataset.i!==undefined){const i=+b.dataset.i,ok=+b.dataset.k===L[i].q[1];st.q[i]=ok;$('r'+i).innerHTML=ok?"<span class='done'>Correct ✓</span>":"Try again";save()}};
-$('log').value=localStorage.getItem('htl_log')||'';$('log').oninput=()=>localStorage.setItem('htl_log',$('log').value);
+<div class="grid" id="grid"></div>
+<p><small>Try this: set the tail to 450 ms at 160+ BPM and listen to the kicks smear together. Then raise distortion from 0 to 100 and hear the harmonics appear.</small></p></div>
 
-function init(){if(!ac){ac=new(window.AudioContext||webkitAudioContext)();master=ac.createDynamicsCompressor();master.connect(ac.destination);rumbleGain=ac.createGain();rumbleGain.connect(master)}ac.resume()}
-st.e=st.e||{r:0,w:0};st.d=st.d||{last:'',streak:0,days:{}};
-function es(){$('escore').textContent='Ear score: '+st.e.r+' right / '+st.e.w+' wrong';localStorage.setItem('htl',JSON.stringify(st))}
-let e1=null,e2=null;
-function playK(dv,lv){const a=$('dist').value,b=$('len').value;$('dist').value=dv;$('len').value=lv;kick(ac.currentTime+.05);$('dist').value=a;$('len').value=b}
-$('e1p').onclick=()=>{init();if(!e1)e1=Math.random()<.5?'clean':'dist';playK(e1=='dist'?80:0,250)};
-$('e2p').onclick=()=>{init();if(e2===null)e2=Math.floor(Math.random()*3);const bp=[[125,140],[150,165],[175,185]][e2],v=bp[0]+Math.random()*(bp[1]-bp[0]),b0=$('bpm').value;e2b=v;for(let i=0;i<8;i++)playKat(ac.currentTime+.05+i*60/v)};
-let e2b;function playKat(t){const a=$('dist').value;$('dist').value=40;$('len').value=180;kick(t);$('dist').value=a;$('len').value=220}
-$('ear').addEventListener('click',e=>{const b=e.target;if(b.dataset.a&&e1){const ok=b.dataset.a==e1;ok?st.e.r++:st.e.w++;$('e1r').textContent=ok?'Correct ✓':'Wrong, it was '+(e1=='dist'?'distorted':'clean');e1=null;es()}
-if(b.dataset.b!==undefined&&e2!==null){const ok=+b.dataset.b===e2;ok?st.e.r++:st.e.w++;$('e2r').textContent=(ok?'Correct ✓ ':'Wrong. ')+'Tempo was '+Math.round(e2b)+' BPM';e2=null;es()}});
-const LIB=[['Driving 4/4',{kick:[0,4,8,12],clap:[4,12],hat:[2,6,10,14],rumble:[]}],['Rumble off-beat',{kick:[0,4,8,12],clap:[4,12],hat:[2,6,10,14],rumble:[2,6,10,14]}],['Rolling hats',{kick:[0,4,8,12],clap:[4,12],hat:[1,2,3,5,6,7,9,10,11,13,14,15],rumble:[2,6,10,14]}],['Broken kick',{kick:[0,3,4,8,11,12],clap:[4,12],hat:[2,6,10,14],rumble:[2,6,10,14]}],['Minimal',{kick:[0,4,8,12],clap:[],hat:[6,14],rumble:[2,10]}]];
-LIB.forEach(([n,p])=>{const b=document.createElement('button');b.className='alt';b.textContent=n;b.onclick=()=>{T.forEach(t=>{pat[t].fill(0);p[t].forEach(i=>pat[t][i]=1)});draw();window.scrollTo(0,0)};$('lib').appendChild(b)});
-const CH=['Make a 4/4 loop at 155 BPM with a distorted kick.','Add a rumble and sidechain it so the kick punches through.','Change only the hats to create a new groove.','Make a 16-bar loop with a filter build into the drop.','Write a 1-bar stab in a minor scale.','Recreate the Broken kick pattern in FL Studio from memory.','Do a 10-minute mix: EQ every channel and add a limiter.','Export a 1-minute WAV and listen on headphones and a phone.','Make a breakdown with no kick for 8 bars, then bring it back.','Layer a click on your kick and check phase on the mixer.'];
-function dstr(o){const d=new Date(Date.now()-o*864e5);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
-function daily(){const d=new Date(),k=dstr(0),n=Math.floor(d/864e5)%CH.length;
-$('daily').innerHTML='<p>'+CH[n]+'</p><button id="dd">'+(st.d.last==k?'Done today ✓':'Mark done')+'</button> Streak: <b>'+st.d.streak+'</b> days';
-$('dd').onclick=()=>{if(st.d.last==k)return;st.d.streak=st.d.last==dstr(1)?st.d.streak+1:1;st.d.last=k;localStorage.setItem('htl',JSON.stringify(st));daily()}}
-daily();es();
-preset(1);prog();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-</script></body></html>
+<h2>My patterns</h2><div class="card"><p><small>Save the current sequencer pattern, tempo and sound settings to a slot.</small></p><div id="slots"></div></div>
+<h2>Tempo tools</h2><div class="card"><h4>Tempo calculator</h4><label>BPM <input id="cb" type="number" value="155" min="60" max="220"></label><div id="co"></div><h4>Tap tempo</h4><button id="tap">Tap here to the beat</button> <b id="tapv"></b></div></section>
+<section id="t-learn"><h2>Lessons (FL Studio)</h2><div id="ls"></div></section>
+<section id="t-practice"><h2>Ear training</h2><div class="card qb" id="earc">
+<p><b>Game 1:</b> clean or distorted kick?</p><button id="e1p">▶ Play kick</button><button class="alt" data-a="clean">Clean</button><button class="alt" data-a="dist">Distorted</button><p id="e1r"></p>
+<p><b>Game 2:</b> which tempo range?</p><button id="e2p">▶ Play loop</button><button class="alt" data-b="0">Techno (125-140)</button><button class="alt" data-b="1">Hard techno (145-165)</button><button class="alt" data-b="2">Very fast (175+)</button><p id="e2r"></p>
+<p><b>Game 3:</b> is the kick tail too long for this tempo?</p><button id="e3p">▶ Play</button><button class="alt" data-c="ok">Clean gap</button><button class="alt" data-c="long">Tails overlap</button><p id="e3r"></p><p id="escore"></p></div>
+
+<h2>Random quiz</h2><div class="card qb" id="rq"></div></section>
+<section id="t-ref"><h2>Arrangement template</h2><div class="card"><table><tr><th>Section</th><th>Bars</th><th>What happens</th></tr>
+<tr><td>Intro</td><td>16-32</td><td>Kick + rumble, maybe one percussion loop. This is the part a DJ mixes into.</td></tr>
+<tr><td>Build</td><td>8-16</td><td>Add hats, claps, toms. Filter opens, snare roll or riser in the last 4 bars.</td></tr>
+<tr><td>Drop / main groove</td><td>32-64</td><td>Everything in: kick, rumble, percussion, stabs. Change something every 8 bars.</td></tr>
+<tr><td>Breakdown</td><td>16-32</td><td>Kick out (rumble optional), atmosphere and stabs lead, tension rising.</td></tr>
+<tr><td>Second drop</td><td>32-64</td><td>Kick returns with more intensity, new percussion or a new stab variation.</td></tr>
+<tr><td>Outro</td><td>16-32</td><td>Strip back to kick + rumble so the next DJ can mix in.</td></tr></table>
+<p><small>Bar counts follow common club-oriented hard techno structure guides. Treat them as a starting point, not a rule.</small></p></div>
+<h2>FL Studio shortcuts</h2><div class="card"><table><tr><th>Key</th><th>Action</th></tr>
+<tr><td>F5</td><td>Playlist</td></tr><tr><td>F6</td><td>Channel Rack (step sequencer)</td></tr><tr><td>F7</td><td>Piano Roll</td></tr><tr><td>F8</td><td>Plugin Picker</td></tr><tr><td>F9</td><td>Mixer</td></tr>
+<tr><td>Alt+F8</td><td>Show/hide the sample Browser</td></tr><tr><td>L</td><td>Switch Pattern / Song mode</td></tr><tr><td>Space</td><td>Play / stop</td></tr><tr><td>Ctrl+S</td><td>Save</td></tr>
+<tr><td>Ctrl+L (Channel Rack)</td><td>Route selected channels to free Mixer tracks</td></tr><tr><td>Ctrl+L (Piano Roll)</td><td>Quick legato</td></tr><tr><td>Ctrl+T</td><td>Typing keyboard to piano (play notes with your PC keys)</td></tr></table></div>
+<h2>Glossary</h2><div class="card"><input id="gs" type="search" placeholder="Search terms..."><div id="gl"></div></div></section>
+<section id="t-log"><h2>Project log</h2><div class="card"><button id="stamp" class="alt">Add dated entry</button><textarea id="log" rows="10" placeholder="What did you make today? What went wrong? Next goal?"></textarea></div>
+<h2>Backup and sync</h2><div class="card"><p><small>Progress is stored on each device separately. Export it here, then paste it into the app on your other device and press Import.</small></p><button id="exp">Export</button><button id="imp" class="alt">Import</button><textarea id="bk" rows="5"></textarea><p id="bkm"></p></div></section>
+</main>
+<script src="data.js"></script><script src="app.js"></script></body></html>

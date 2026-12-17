@@ -1,0 +1,28 @@
+/* Duolingo-style path, lesson screen and mini FL Studio simulator */
+.hud{display:flex;justify-content:space-between;font-weight:700;padding:10px 4px;font-size:17px}
+.unit{background:#58cc02;color:#0b2400;border-radius:14px;padding:12px 16px;margin:18px 0 8px;display:flex;flex-direction:column}.unit small{opacity:.8;font-weight:700}.unit b{font-size:20px}
+.nodes{padding:6px 0 4px}.nrow{display:flex;align-items:center;gap:14px;margin:12px 0}
+.node{width:72px;height:72px;border-radius:50%;font-size:28px;padding:0;margin:0;border:0;border-bottom:6px solid rgba(0,0,0,.35)}
+.node.open{background:#ff2d55;color:#fff}.node.done{background:#ffc800;color:#4a3800}.node.lock{background:#37464f;color:#7a8b94}
+.nl{font-weight:700}.mut{color:#9aa}.big{font-size:19px;line-height:1.5}
+body.inlesson #tabs,body.inlesson header{display:none}body.inlesson main{padding-bottom:140px}
+.lh{display:flex;align-items:center;gap:12px;padding:10px 0;position:sticky;top:0;background:#0a0a0a;z-index:8}
+.x{background:none;color:#9aa;font-size:22px;padding:4px 8px;margin:0}.bar{flex:1;height:14px;background:#37464f;border-radius:8px;overflow:hidden}.bar div{height:100%;background:#58cc02;border-radius:8px;transition:width .3s}.hr{font-weight:700}
+.lb h2{font-size:24px;margin:14px 0}.task{background:#1b2a31;border:2px solid #37464f;border-radius:14px;padding:12px 14px;font-size:17px;font-weight:600;margin-bottom:12px}
+.opt{display:block;width:100%;text-align:left;background:#1b2a31;border:2px solid #37464f;border-bottom:5px solid #37464f;color:#eee;margin:10px 0;padding:14px;font-size:17px;border-radius:14px}.opt.sel{border-color:#1cb0f6;background:#12384d}
+.alt2{background:#1cb0f6;border-bottom:4px solid #1087bd}.pl{margin:6px 0 12px}
+.lf{position:fixed;left:0;right:0;bottom:0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:#0a0a0a;border-top:2px solid #222;z-index:20}
+.lf.ok{background:#d7ffb8;color:#2b6a00;border-top-color:#a5ed6e}.lf.bad{background:#ffdfe0;color:#b4222b;border-top-color:#ffb2b4}
+#fbk{margin-bottom:10px;font-size:15px}.go{display:block;width:100%;max-width:900px;margin:0 auto;background:#58cc02;border-bottom:5px solid #46a302;font-weight:800;letter-spacing:1px;font-size:17px;padding:14px;border-radius:14px}
+.lf.bad .go{background:#ff4b4b;border-bottom-color:#d33131}
+.fin{text-align:center;padding:30px 0}.trophy{font-size:80px}.stats{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:16px 0;font-weight:700;font-size:17px}.fin .go{margin-top:20px}
+#sim{background:#101619;border:2px solid #37464f;border-radius:12px;padding:8px;font-size:13px}
+#sim .tb,#sim .wb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+#sim .fb{padding:6px 10px;font-size:13px;margin:0;background:#2b3a42;border-radius:6px}#sim .fb.on{background:#ff2d55}
+#sim select{background:#222;color:#eee;border:1px solid #444;border-radius:6px;padding:5px;font-size:13px;max-width:100%}
+#sim input[type=number]{width:62px;padding:5px;font-size:14px}.win{background:#161e22;border:1px solid #2b3a42;border-radius:8px;padding:6px;margin:6px 0}.wt{font-weight:700;color:#ff8fa3;margin-bottom:4px}
+.cr,.pr{display:flex;align-items:center;gap:4px;margin:3px 0}.cn{width:48px;font-size:12px;flex:none}.tbx{padding:3px 5px;font-size:11px;margin:0;background:#2b3a42;border-radius:4px;flex:none}
+.steps{display:grid;grid-template-columns:repeat(16,1fr);gap:2px;flex:1}.st{aspect-ratio:1;padding:0;margin:0;border-radius:3px;background:#2b3a42;min-width:0}.st.on{background:#ff2d55}.st.b{outline:1px solid #566}.st.p{box-shadow:0 0 0 2px #fff inset}
+.pr,.pn{display:flex;gap:2px;align-items:center}.pc{flex:1;min-width:0;height:26px;padding:0;margin:0;background:#2b3a42;border-radius:3px;font-size:11px}.pc.on{background:#ff2d55}.pb{flex:1;text-align:center;font-size:9px;color:#889;min-width:0}
+.mxr{display:flex;gap:6px;overflow-x:auto}.mt{background:#1b2a31;border:1px solid #2b3a42;border-radius:6px;padding:5px;min-width:96px;display:flex;flex-direction:column;gap:4px}.mt.sel{border-color:#ff2d55}.mh{padding:5px;font-size:12px;margin:0;background:#2b3a42}.rb{display:flex;gap:4px}.mt select{width:100%}
+@media(max-width:700px){#sim{font-size:12px}.cn{width:38px}}
